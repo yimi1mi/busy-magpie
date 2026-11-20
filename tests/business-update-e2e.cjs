@@ -496,12 +496,15 @@ async function run() {
     for (const folder of ['src', 'web', 'assets', 'shell']) fs.cpSync(path.join(project, folder), path.join(appRoot, folder), {recursive: true});
   }
   const pkg = JSON.parse(fs.readFileSync(path.join(packaged ? appRoot : project, 'package.json'), 'utf8'));
+  if (packaged) {
+    assert.equal(pkg.main, 'shell/bootstrap.cjs', 'The desktop package must launch the stable shell');
+    assert.ok(fs.statSync(path.join(appRoot, pkg.main)).isFile());
+  }
   let keyId;
   let privateKey;
   let trustedKeys;
   if (originalImmutable) {
     assert.equal(pkg.version, '1.4.0');
-    assert.equal(pkg.main, 'shell/bootstrap.cjs');
     keyId = 'busy-magpie-2026';
     privateKey = crypto.createPrivateKey(fs.readFileSync(path.join(project, 'artifacts/signing/business-ed25519.pem')));
     trustedKeys = JSON.parse(fs.readFileSync(path.join(appRoot, 'shell/trusted-keys.json'), 'utf8'));

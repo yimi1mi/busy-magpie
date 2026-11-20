@@ -66,7 +66,10 @@ Copy-Item (Join-Path $root 'shell') $app -Recurse -Force
 Copy-Item (Join-Path $root 'web') $app -Recurse -Force
 Copy-Item (Join-Path $root 'plugin') $app -Recurse -Force
 Copy-Item (Join-Path $root 'assets') $app -Recurse -Force
-Copy-Item (Join-Path $root 'package.json') $app -Force
+$manifest = Get-Content -LiteralPath (Join-Path $root 'package.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+# This prepackaged build stages the desktop entry that electron-builder adds on macOS.
+$manifest | Add-Member -NotePropertyName main -NotePropertyValue $manifest.build.extraMetadata.main
+[IO.File]::WriteAllText((Join-Path $app 'package.json'), ($manifest | ConvertTo-Json -Depth 32))
 Copy-Item (Join-Path $root 'LICENSE') $app -Force
 
 # Runtime dependencies (electron-updater and what it imports) are not dev
@@ -95,7 +98,7 @@ foreach ($pkg in $production) {
 # electron-builder writes when it packages by itself. This build stages the app
 # itself (to dodge the EPERM some antivirus causes), so write the same file
 # from the "publish" block in package.json.
-$publish = (Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json).build.publish | Select-Object -First 1
+$publish = $manifest.build.publish | Select-Object -First 1
 if ($publish) {
     $updateYml = @(
         "provider: $($publish.provider)"
@@ -108,7 +111,7 @@ if ($publish) {
 
 $rcedit = Join-Path $root 'node_modules\electron-winstaller\vendor\rcedit.exe'
 # The exe's version comes from package.json, so a release only bumps one place.
-$version = (Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json).version
+$version = $manifest.version
 if (Test-Path $rcedit) {
     # rcedit edits the PE in place. Real-time antivirus can briefly hold the
     # freshly copied electron.exe; retry rather than failing the build.

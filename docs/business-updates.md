@@ -11,7 +11,7 @@
 | `plugin/` | magpie 插件更新 |
 | 用户的 `settings.json`、日志和心跳 | 用户数据，独立于版本目录 |
 
-`package.json` 的入口是 `shell/bootstrap.cjs`。它先获取单实例锁，再验证并加载业务版本。业务主进程通过 `globalThis.__busyShell` 获得业务版本、壳版本、更新器和原生背景能力。业务包没有自己的 `node_modules`；新增依赖或改变壳接口时必须发布新壳，并相应提高 `minShellVersion` 或 `shellApi`。
+桌面安装包的入口是 `shell/bootstrap.cjs`。它先获取单实例锁，再验证并加载业务版本。业务主进程通过 `globalThis.__busyShell` 获得业务版本、壳版本、更新器和原生背景能力。业务包没有自己的 `node_modules`；新增依赖或改变壳接口时必须发布新壳，并相应提高 `minShellVersion` 或 `shellApi`。
 
 业务包是受信任的主进程代码，拥有应用权限。签名用来确认发布者与内容，没有把这些代码变成沙箱插件。运行时只加载已经下载、验证并写入本地目录的文件。
 

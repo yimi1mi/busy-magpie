@@ -7,6 +7,17 @@ const { EventEmitter } = require('node:events');
 const { fileURLToPath, pathToFileURL } = require('node:url');
 const launchPolicy = require('../src/launch-policy.cjs');
 
+test('Magpie discovers the repository as a request hook without a provider entry', () => {
+  const root = path.resolve(__dirname, '..');
+  const manifest = require('../package.json');
+  assert.equal(manifest.main, undefined);
+  assert.equal(manifest.exports, undefined);
+  for (const ext of ['ts', 'tsx', 'js', 'mjs', 'cjs']) {
+    assert.equal(fs.existsSync(path.join(root, 'index.' + ext)), false);
+  }
+  assert.ok(fs.statSync(path.join(root, manifest.magpie.hooks)).isFile());
+});
+
 function harness({ installed = '', env = {}, spawnError = false } = {}) {
   const file = path.resolve(__dirname, '../plugin/launch.hooks.mjs');
   let now = 100000, installs = 0, finish, fail;

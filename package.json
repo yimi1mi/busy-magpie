@@ -3,11 +3,6 @@
   "productName": "Busy Magpie",
   "version": "1.4.11",
   "description": "magpie 实时路由桌面挂件 · A transparent live routing perch for your desktop.",
-  "main": "shell/bootstrap.cjs",
-  "exports": {
-    "./server": "./plugin/server.mjs",
-    ".": "./shell/bootstrap.cjs"
-  },
   "author": "Busy Magpie",
   "license": "MIT",
   "private": true,
@@ -26,8 +21,8 @@
   },
   "scripts": {
     "test": "node tools/run-tests.cjs",
-    "start": "electron .",
-    "dev": "electron . --dev",
+    "start": "electron shell",
+    "dev": "electron shell --dev",
     "pack": "electron-builder --dir",
     "dist": "electron-builder",
     "dist:business": "node tools/build-payload.cjs",
@@ -39,6 +34,9 @@
     "electron-builder": "^26.15.3"
   },
   "build": {
+    "extraMetadata": {
+      "main": "shell/bootstrap.cjs"
+    },
     "appId": "dev.busymagpie.widget",
     "productName": "Busy Magpie",
     "artifactName": "Busy.Magpie-${version}-${os}-${arch}.${ext}",
