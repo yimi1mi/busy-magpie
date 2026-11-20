@@ -7,7 +7,7 @@ const { EventEmitter } = require('node:events');
 const { fileURLToPath, pathToFileURL } = require('node:url');
 const launchPolicy = require('../src/launch-policy.cjs');
 
-test('Magpie discovers the repository as a request hook without a provider entry', () => {
+test('Magpie can list the middleware and load the launcher without a provider entry', async () => {
   const root = path.resolve(__dirname, '..');
   const manifest = require('../package.json');
   assert.equal(manifest.main, undefined);
@@ -16,6 +16,9 @@ test('Magpie discovers the repository as a request hook without a provider entry
     assert.equal(fs.existsSync(path.join(root, 'index.' + ext)), false);
   }
   assert.ok(fs.statSync(path.join(root, manifest.magpie.hooks)).isFile());
+  const middleware = await import(pathToFileURL(path.join(root, manifest.magpie.middleware)).href);
+  assert.deepEqual(Object.keys(middleware), ['onUsage']);
+  assert.equal(typeof middleware.onUsage, 'function');
 });
 
 function harness({ installed = '', env = {}, spawnError = false } = {}) {

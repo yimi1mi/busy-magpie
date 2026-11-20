@@ -41,7 +41,7 @@ magpie plugin add github:yimi1mi/busy-magpie
 
 工作方式：
 
-- 根目录的 `package.json` 通过 `magpie.hooks` 声明请求钩子 `plugin/launch.hooks.mjs`，Magpie 在插件市场的「中间件」分类展示它。
+- 根目录的 `package.json` 用 `magpie.middleware` 声明「中间件」分类，用 `magpie.hooks` 加载桌面启动器 `plugin/launch.hooks.mjs`。桌面挂件直接读取本机路由和用量。
 - magpie 第一次用到插件宿主时（通常是第一个 Agent 请求），查找已安装的桌面应用并启动。
 - 没安装时会自动从 GitHub 最新正式 release 下载安装包，校验 SHA-256 后安装并启动。Windows 使用 x64 安装器，静默安装到 `%LOCALAPPDATA%\Programs\Busy Magpie`；macOS 按运行架构选择 arm64 / x64 ZIP，安装到 `~/Applications/Busy Magpie.app`，无需管理员权限。
 - 下载文件保存在系统临时目录中新建的 `busy-magpie-*` 子目录。macOS 解压到 `~/Applications/.busy-magpie-install-*` 暂存目录，检查可执行文件后再整体移动到安装位置；不会覆盖已有应用，结束后清理下载和解压临时文件。下载与安装在后台进行，Agent 请求直接通过。

@@ -17,6 +17,7 @@
   },
   "magpie": {
     "hooks": "./plugin/launch.hooks.mjs",
+    "middleware": "./plugin/usage.middleware.mjs",
     "icon": "https://raw.githubusercontent.com/yimi1mi/busy-magpie/main/assets/icon.png"
   },
   "scripts": {
